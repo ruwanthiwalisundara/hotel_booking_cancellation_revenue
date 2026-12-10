@@ -7,7 +7,6 @@ library(odbc)
 
 csv_path <- "hotel_bookings.csv"
 
-
 if (!file.exists(csv_path)) {
   stop("File not found at: ", normalizePath(csv_path, mustWork = FALSE))
 }
@@ -17,7 +16,7 @@ bookings_raw <- read_csv(csv_path, show_col_types = FALSE)
 glimpse(bookings_raw)
 summary(bookings_raw)
 
-
+bookings_raw %>%
   group_by(hotel) %>%
   summarise(
     total_bookings = n(),
@@ -25,10 +24,6 @@ summary(bookings_raw)
     avg_adr = mean(adr, na.rm = TRUE),
     .groups = "drop"
   )
-
-
-colSums(is.na(bookings_raw))
-
 
 colSums(is.na(bookings_raw))
 
@@ -42,7 +37,6 @@ bookings_clean <- bookings_raw %>%
     is_canceled_factor = factor(is_canceled, levels = c(0, 1), labels = c("no", "yes"))
   ) %>%
   filter(total_guests > 0, adr >= 0, adr <= 5000)
-
 
 set.seed(42)
 booking_split <- initial_split(bookings_clean, prop = 0.80, strata = is_canceled)
